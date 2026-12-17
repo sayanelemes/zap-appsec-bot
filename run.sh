@@ -15,7 +15,8 @@ if [ -f .env ]; then
     ZAP_API_KEY=$(grep -E '^ZAP_API_KEY=' .env | head -n 1 | cut -d '=' -f2- | tr -d '"' | tr -d "'" | tr -d '\r')
 fi
 if [ -z "$ZAP_API_KEY" ]; then
-    ZAP_API_KEY="dr5gaufvs0dh02s7cen1cdnvhf"
+    echo "❌ ZAP_API_KEY не задан в .env. Сгенерируйте ключ (openssl rand -hex 24) и добавьте строку ZAP_API_KEY=<ключ>." >&2
+    exit 1
 fi
 
 # 2. Определение пути к бинарнику ZAP
@@ -62,8 +63,8 @@ else
         fi
     fi
 
-    # Запуск ZAP в фоне (с поддержкой 0.0.0.0 и регулярки для хостов)
-    "$ZAP_CMD" -daemon -host 0.0.0.0 -port 8090 -config api.key="$ZAP_API_KEY" -config api.addrs.addr.name=".*" -config api.addrs.addr.regex=true > /dev/null 2>&1 &
+    # Запуск ZAP в фоне (API доступен только с этого компьютера)
+    "$ZAP_CMD" -daemon -host 127.0.0.1 -port 8090 -config api.key="$ZAP_API_KEY" > /dev/null 2>&1 &
 
     echo "⏳ Ожидание инициализации ZAP сокета..."
     # Ожидание сокета: до 30 секунд с шагом 1 секунда, но не менее 2-3 секунд
